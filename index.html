@@ -65,6 +65,7 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
 .dark #energy .bar{border-color:#fff}
 .sky #hud,.sky #bottom{text-shadow:0 0 .4cqw #ffffffb0}
 .sky #energy,.sky #lvl{background:#ffffffb8;padding:.3cqw 1cqw;border-radius:1cqw}
+#energy{justify-self:start}
 .dark #hud,.dark #bottom{text-shadow:0 0 .4cqw #000a}
 
 #ov{position:absolute;inset:0;z-index:5;background:rgba(48,52,66,.62);display:grid;place-content:center;justify-items:center;text-align:center;gap:1.2cqw;animation:fade .35s ease}
@@ -77,6 +78,19 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
 #ovB:active{transform:translateY(.2cqw);box-shadow:0 .1cqw 0 #3a3320}
 @keyframes fade{from{opacity:0}}
 
+#menu{position:absolute;inset:0;z-index:9;background:rgba(20,22,30,.72);display:grid;place-content:center;justify-items:center;gap:1.6cqw;text-align:center;padding:2cqw}
+#menu[hidden]{display:none}
+#menu h1{margin:0;font-weight:700;font-size:6cqw;line-height:1.2;color:#f6d64a;text-shadow:.25cqw .25cqw 0 #3a3320,-.12cqw -.12cqw 0 #3a3320,.12cqw -.12cqw 0 #3a3320,-.12cqw .12cqw 0 #3a3320}
+#menu>p{margin:0;color:#fff;font-size:2.6cqw}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,30cqw));gap:2.4cqw}
+.modes button{border:.3cqw solid #2b2b35;border-radius:2cqw;padding:1.6cqw 1.2cqw 1.4cqw;display:grid;justify-items:center;gap:.4cqw;color:#2b2b35;box-shadow:0 .6cqw 0 #2b2b35;transition:transform .08s}
+.modes button:active{transform:translateY(.4cqw);box-shadow:0 .2cqw 0 #2b2b35}
+.modes .pee{background:#fff3c4}.modes .fart{background:#dff3c8}
+.modes .pic{height:13cqw;display:grid;place-items:center}
+.modes img{max-height:13cqw;max-width:100%}
+.modes b{font-size:3.6cqw;line-height:1.1}
+.modes small{font-size:max(11px,1.6cqw);opacity:.8}
+.modes em{font-style:normal;font-size:max(11px,1.5cqw);background:#2b2b35;color:#fff;border-radius:2cqw;padding:.2cqw 1.2cqw;margin-top:.4cqw}
 #modal{position:absolute;inset:0;z-index:8;background:#0008;display:grid;place-items:center}
 #modal[hidden]{display:none}
 .panel{touch-action:pan-y;width:min(66cqw,100%);max-height:92cqh;overflow:auto;background:#fff;border:.25cqw solid #2b2b35;border-radius:2cqw;padding:2cqw 2.4cqw;font-size:1.8cqw;box-shadow:0 1cqw 0 #2b2b35}
@@ -123,6 +137,14 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
   </div>
   <div id="ov" dir="rtl" hidden><h1 id="ovT">مبروووك!</h1><p id="ovS"></p><p class="stats" id="ovX"></p><button id="ovB" type="button">المرحلة اللي بعدها</button></div>
   <canvas id="fx"></canvas>
+  <div id="menu" dir="rtl" hidden>
+   <h1>ملك النيشان</h1>
+   <p>تلعب إيه النهارده؟</p>
+   <div class="modes">
+    <button type="button" class="pee" data-m="pee"><span class="pic"><img id="mPee" src="face.png" alt=""></span><b>الترترة</b><small>نشّن في الهدف ومتبهدلش الأرض</small><em id="mPeeP">مرحلة 1 من 28</em></button>
+    <button type="button" class="fart" data-m="fart"><span class="pic"><img id="mFart" src="target2.png" alt=""></span><b>النكتة</b><small>حرب الغازات: ظرطة ونكتة</small><em id="mFartP">مرحلة 1 من 10</em></button>
+   </div>
+  </div>
   <div id="modal" hidden>
    <div class="panel" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="mT">
     <h2 id="mT">اختار الشخصية</h2>
@@ -136,7 +158,7 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
     <label class="up">ارفع صورة وش (الأحسن PNG من غير خلفية)<input type="file" id="file" accept="image/*"></label>
     <h2>المراحل</h2>
     <div class="grid" id="grid"></div>
-    <div class="row"><button type="button" id="snd">الصوت: شغّال</button><button type="button" id="restart">عيد المرحلة</button><button type="button" class="main" id="close">قفل</button></div>
+    <div class="row"><button type="button" id="snd">الصوت: شغّال</button><button type="button" id="restart">عيد المرحلة</button><button type="button" id="menuBtn">القائمة</button><button type="button" class="main" id="close">قفل</button></div>
    </div>
   </div>
  </div>
@@ -152,7 +174,7 @@ const store={get(k,d){try{const v=localStorage.getItem('pm_'+k);return v==null?d
 // env, target, distance from player, drops needed, bladder multiplier, options
 const LV=[
  ['bath','toilet',430,100,3.2],
- ['room','friend',560,80,1.6,{fart:1,move:[70,.7]}],
+ ['bath','toilet',640,110,3],
  ['park','bush',600,120,3],
  ['bath','urinal',560,100,2.8],
  ['park','bucket',700,100,3],
@@ -180,6 +202,19 @@ const LV=[
  ['night','bucket',720,100,2.8,{move:[110,1.1],wall:[380,160]}],
  ['bath','gold',800,130,2.6,{move:[90,1.2],wind:-110}]
 ];
+// fart mode levels (all use the friend-in-toilet target)
+const FLV=[
+ ['room','friend',520,60,2],
+ ['room','friend',600,70,1.8,{move:[50,.6]}],
+ ['bath','friend',640,75,1.8],
+ ['park','friend',680,80,1.7,{wind:-100}],
+ ['night','friend',620,80,1.7,{move:[90,.8]}],
+ ['camp','friend',700,85,1.6,{wall:[300,170]}],
+ ['beach','friend',660,85,1.6,{wind:150,move:[60,.9]}],
+ ['desert','friend',720,90,1.6,{plat:120}],
+ ['snow','friend',700,90,1.5,{move:[110,1],wind:-120}],
+ ['room','friend',760,100,1.5,{move:[120,1.2],wall:[340,150]}]
+];
 const MSG={
  perfect:['ولا نقطة ضاعت. إيه الوحاشة دي!','الأرض لسه نضيفة زي الفل.','دقة جرّاح يا معلم.','عامل النظافة بيدعيلك.'],
  good:['جيت، نشّنت، كسبت.','قنّاص يا باشا.','إيه الحلاوة دي!','أخيرًا ارتحت.'],
@@ -197,8 +232,10 @@ function poly(c,pts){c.beginPath();c.moveTo(pts[0],pts[1]);for(let i=2;i<pts.len
 function mix(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=p(a),B=p(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'}
 
 /* ---------- state ---------- */
-let S,level=1,unlocked=clamp(store.get('unlocked',1),1,MAXLV),charKind=store.get('char','face'),soundOn=store.get('sound',true);
+let S,level=1,mode='pee',unlocked=1,charKind=store.get('char','face'),soundOn=store.get('sound',true);
 let angle=35,pressure=.55,state='aim',aiming=false,time=0,last=0,endT=0;
+const LVS=()=>mode==='fart'?FLV:LV,ukey=()=>mode==='fart'?'unlockedF':'unlocked';
+function setMode(m){mode=m==='fart'?'fart':'pee';unlocked=clamp(store.get(ukey(),1),1,LVS().length);store.set('mode',mode)}
 let gas=[],pops=[],parts=[],drops=[],confetti=[],flakes=[],clouds=[];
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;const bgx=bg.getContext('2d');
 let heads={face:null,blu:null,haleem:null,custom:null};
@@ -225,11 +262,11 @@ function ovalize(img){
  x.drawImage(img,(tw-w*s)/2,(th-h*s)/2,w*s,h*s);x.globalCompositeOperation='destination-in';
  x.beginPath();x.ellipse(tw/2,th/2,tw/2-4,th/2-4,0,0,Math.PI*2);x.fill();return c;
 }
-[['face','face.png'],['blu','blu.png'],['haleem','haleem.png']].forEach(([k,src])=>{const i=new Image();i.onload=()=>{heads[k]=cropAlpha(i);const t=document.querySelector('.chars [data-c="'+k+'"] img');try{if(t)t.src=heads[k].toDataURL()}catch(e){}};i.src=src});
+[['face','face.png'],['blu','blu.png'],['haleem','haleem.png']].forEach(([k,src])=>{const i=new Image();i.onload=()=>{heads[k]=cropAlpha(i);if(k==='face')try{$('mPee').src=heads.face.toDataURL()}catch(e){}const t=document.querySelector('.chars [data-c="'+k+'"] img');try{if(t)t.src=heads[k].toDataURL()}catch(e){}};i.src=src});
 function loadCustom(url){const i=new Image();i.onload=()=>{heads.custom=cropAlpha(i);const p=$('cPic');p.innerHTML='';const im=new Image();im.src=url;p.appendChild(im)};i.src=url}
 const FR={img:null,green:null,blue:null};
 function tintC(src,col){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return c}
-{const i=new Image();i.onload=()=>{FR.img=cropAlpha(i);FR.green=tintC(FR.img,'#6fcf3a');FR.blue=tintC(FR.img,'#4aa8ff')};i.src='target2.png'}
+{const i=new Image();i.onload=()=>{FR.img=cropAlpha(i);FR.green=tintC(FR.img,'#6fcf3a');FR.blue=tintC(FR.img,'#4aa8ff');try{$('mFart').src=FR.img.toDataURL()}catch(e){}};i.src='target2.png'}
 const savedCustom=store.get('custom',null);if(savedCustom)loadCustom(savedCustom);
 
 /* ---------- targets (coords relative to target x and its base y) ---------- */
@@ -494,16 +531,16 @@ function drawPlat(c,x,h,w){
 
 /* ---------- level ---------- */
 function loadLevel(n){
- level=clamp(n,1,MAXLV);const d=LV[level-1],o=d[5]||{};
+ level=clamp(n,1,LVS().length);const d=LVS()[level-1],o=d[5]||{};
  S={n:level,env:d[0],type:d[1],T:T[d[1]],baseX:PX+d[2],tx:PX+d[2],need:d[3],cap:Math.round(d[3]*d[4]),
   plat:o.plat||0,move:o.move||null,wind:o.wind||0,wall:o.wall?{x:PX+o.wall[0],h:o.wall[1],w:38}:null,
   absorbed:0,floor:0,wasted:0,spawned:0,puddle:new Map(),acc:0,ramp:0,hr:0,t:0};
  S.left=S.cap;parts=[];drops=[];confetti=[];gas=[];pops=[];state='aim';endT=0;fartStop(true);
- S.fart=!!o.fart;S.ftype='loud';S.cry=false;S.cryT=0;S.say=null;S.sayCD=0;S.popT=0;
+ S.fart=mode==='fart'||!!o.fart;S.ftype='loud';S.cry=false;S.cryT=0;S.say=null;S.sayCD=0;S.popT=0;
  $('enL').textContent=S.fart?'طاقة البطن':'طاقة المثانة';
  drawBG();initEnvFx();
  const env=ENV[S.env];stage.classList.toggle('dark',!!env.dark);stage.classList.toggle('sky',!!env.sky);
- $('lvl').textContent='مرحلة '+level+' / '+MAXLV;
+ $('lvl').textContent=(mode==='fart'?'النكتة · ':'')+'مرحلة '+level+' / '+LVS().length;
  const wd=$('wind');if(S.wind){wd.hidden=false;const a=S.wind>0?'→':'←';wd.textContent='رياح '+a+' '+Math.round(Math.abs(S.wind)/40)}else wd.hidden=true;
  $('ov').hidden=true;fx.clearRect(0,0,fxc.width,fxc.height);
  $('tip').hidden=!(level<=2&&!store.get('tipSeen',false));
@@ -676,11 +713,11 @@ function startPee(kind){if(state!=='aim'||S.left<=0)return;audioInit();state='pe
 function stopPee(auto){if(state!=='pee')return;state='aim';if(S.fart){fartStop(false);setGo();return}const o=crotch();for(let i=0;i<5&&S.left>0;i++){S.left--;const a=angle*Math.PI/180,v=VMAX*pressure*(.25-i*.04);parts.push({x:o.x,y:o.y,vx:Math.cos(a)*v,vy:-Math.sin(a)*v,r:3,c:COLS[i%3],b:0});S.spawned++}setGo()}
 function win(){
  state='win';setGo();fartStop(true);
- if(level>=unlocked&&level<MAXLV){unlocked=level+1;store.set('unlocked',unlocked)}
+ if(level>=unlocked&&level<LVS().length){unlocked=level+1;store.set(ukey(),unlocked)}
  const wasted=S.floor+S.wasted,frac=wasted/Math.max(1,S.spawned);
- const last=level===MAXLV;
+ const last=level===LVS().length;
  $('ovT').textContent=last?'أسطورة!':'مبروووك!';$('ovT').className='';
- $('ovS').textContent=last?'خلّصت الـ 28 مرحلة. نيشانك ملوش حل.':S.fart?pick(MSG.fart):pick(S.floor===0?MSG.perfect:frac<.25?MSG.good:MSG.messy);
+ $('ovS').textContent=last?(mode==='fart'?'خلّصت الـ 10 مراحل. أقوى سلاح كيماوي في مصر.':'خلّصت الـ 28 مرحلة. نيشانك ملوش حل.'):S.fart?pick(MSG.fart):pick(S.floor===0?MSG.perfect:frac<.25?MSG.good:MSG.messy);
  $('ovX').textContent='الدقة '+Math.round(S.absorbed/Math.max(1,S.spawned)*100)+'٪  ·  باقي في '+(S.fart?'البطن ':'المثانة ')+Math.round(S.left/S.cap*100)+'٪';
  $('ovB').textContent=last?'العب تاني':'المرحلة اللي بعدها';$('ovB').dataset.a=last?'first':'next';
  const show=()=>{$('ov').hidden=false;setTimeout(()=>$('ovB').focus({preventScroll:true}),50)};
@@ -713,6 +750,7 @@ $('go2').addEventListener('click',()=>press('silent'));
 $('ang').addEventListener('input',e=>{angle=+e.target.value;hud()});
 $('pow').addEventListener('input',e=>{pressure=+e.target.value/100;hud()});
 addEventListener('keydown',e=>{
+ if(!$('menu').hidden)return;
  if(!$('modal').hidden){if(e.key==='Escape')closeModal();return}
  if(e.target.tagName==='INPUT'&&e.key!==' ')return;
  if(e.key===' '){e.preventDefault();if(!$('ov').hidden){$('ovB').click();return}press('loud')}
@@ -731,7 +769,7 @@ function hud(){
 function hudTick(){$('en').style.width=(S.left/S.cap*100)+'%'}
 
 /* ---------- modal ---------- */
-function buildGrid(){$('grid').innerHTML=LV.map((_,i)=>'<button type="button" data-l="'+(i+1)+'"'+(i+1>unlocked?' disabled':'')+(i+1===level?' class="cur"':'')+'>'+(i+1)+'</button>').join('')}
+function buildGrid(){$('grid').innerHTML=LVS().map((_,i)=>'<button type="button" data-l="'+(i+1)+'"'+(i+1>unlocked?' disabled':'')+(i+1===level?' class="cur"':'')+'>'+(i+1)+'</button>').join('')}
 function markChar(){document.querySelectorAll('.chars button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===charKind))}
 function openModal(){$('modal').hidden=false;markChar();buildGrid();$('tip').hidden=true;store.set('tipSeen',true);if(state==='pee')stopPee(false);$('close').focus()}
 function closeModal(){$('modal').hidden=true;$('charBtn').focus()}
@@ -803,8 +841,16 @@ function frame(){const now=performance.now(),dt=Math.min(1/30,(now-(last||now))/
 function loop(){frame();requestAnimationFrame(loop)}
 setInterval(()=>{if(performance.now()-lastWall>60)frame()},16);
 function snap(){}
+function showMenu(){
+ if(state==='pee')stopPee(false);fartStop(true);
+ $('mPeeP').textContent='وصلت لمرحلة '+clamp(store.get('unlocked',1),1,LV.length)+' من '+LV.length;
+ $('mFartP').textContent='وصلت لمرحلة '+clamp(store.get('unlockedF',1),1,FLV.length)+' من '+FLV.length;
+ $('modal').hidden=true;$('menu').hidden=false;setTimeout(()=>document.querySelector('.modes button').focus({preventScroll:true}),50);
+}
+document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();setMode(b.dataset.m);loadLevel(unlocked);$('menu').hidden=true});
+$('menuBtn').addEventListener('click',showMenu);
 function boot(d){
- const n=d&&d.level?d.level:1;loadLevel(Math.min(n,unlocked));resize();requestAnimationFrame(loop);
+ setMode(store.get('mode','pee'));loadLevel(unlocked);resize();requestAnimationFrame(loop);showMenu();
  if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({level}));
 }
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
