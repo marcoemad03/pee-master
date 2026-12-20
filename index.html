@@ -2,7 +2,15 @@
 <html lang="ar">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#15161a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ملك النيشان">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <title>ملك النيشان</title>
 <meta name="claude:search" content="Egyptian Arabic. A cartoon browser game where a stick figure aims a pee stream at a target. Drag to set angle and pressure, press GO, and land enough drops in the toilet, bush, bucket, cup or campfire before the bladder runs dry. 28 levels across a bathroom, park, beach, desert, snow, campsite and a city at night, with wind, walls and moving targets. A physics aiming and trajectory game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,11 +18,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#15161a;overflow:hidden}
-body{font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;color:#2b2b35;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-#wrap{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#stage{position:relative;width:min(100vw,160vh);aspect-ratio:16/10;max-height:100vh;container-type:size;overflow:hidden;background:#e8e8ed}
-#stage:fullscreen{width:min(100vw,160vh);height:auto}
+html,body{margin:0;height:100%;background:#15161a;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;color:#2b2b35;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+#wrap{position:fixed;inset:0}
+#stage{--vw:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));--vh:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));position:absolute;left:50%;top:50%;width:min(var(--vw),var(--vh)*1.6);aspect-ratio:16/10;transform:translate(-50%,-50%);container-type:size;overflow:hidden;background:#e8e8ed}
+@supports (height:100dvh){#stage{--vh:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+@media (orientation:portrait){#stage{width:min(var(--vh),var(--vw)*1.6);transform:translate(-50%,-50%) rotate(90deg)}}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cv{touch-action:none;cursor:crosshair}
 #fx{pointer-events:none;z-index:6}
@@ -22,7 +31,7 @@ button{font:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid #2f80ed;outline-offset:2px}
 
 #hud{position:absolute;left:1.6cqw;top:2.6cqw;display:grid;gap:.9cqw;z-index:2}
-.sl{display:grid;grid-template-columns:9cqw 11.5cqw 4.5cqw;align-items:center;gap:1cqw;font-size:1.85cqw;line-height:1}
+.sl{display:grid;grid-template-columns:9cqw 11.5cqw 5cqw;align-items:center;gap:1cqw;font-size:max(12px,1.9cqw);line-height:1}
 .sl label{font-weight:700}
 .sl span{text-align:right}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:.85cqw;border-radius:1cqw;background:linear-gradient(90deg,#d33a33 0 var(--f,50%),#cfcfd6 var(--f,50%));margin:0;cursor:pointer}
@@ -37,12 +46,12 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
 #wind{position:absolute;left:50%;top:2.2cqw;transform:translateX(-50%);font-size:2cqw;padding:.3cqw 1.4cqw;border-radius:2cqw;background:#ffffffcc;border:.2cqw solid #2b2b35;z-index:2;white-space:nowrap}
 #wind[hidden]{display:none}
 
-#bottom{position:absolute;left:1.6cqw;right:1.4cqw;bottom:1.4cqw;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;z-index:2;font-size:1.75cqw}
+#bottom{position:absolute;left:1.6cqw;right:1.4cqw;bottom:1.4cqw;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;z-index:2;font-size:max(12px,1.8cqw)}
 #energy .bar{margin-top:.6cqw;width:18cqw;height:1.6cqw;border:.22cqw solid #2b2b35;border-radius:1cqw;background:#fff;overflow:hidden}
 #en{display:block;height:100%;width:100%;background:#e3b63a;transition:width .1s linear}
 #lvl{padding-bottom:.2cqw}
 #icons{justify-self:end;display:flex;gap:.8cqw;position:relative}
-#icons button{width:3.6cqw;height:3.6cqw;border-radius:50%;border:.22cqw solid #2b2b35;background:#fff;display:grid;place-items:center;padding:0;color:#2b2b35}
+#icons button{width:max(38px,4.4cqw);height:max(38px,4.4cqw);border-radius:50%;border:.22cqw solid #2b2b35;background:#fff;display:grid;place-items:center;padding:0;color:#2b2b35}
 #icons svg{width:58%;height:58%}
 #tip{position:absolute;bottom:5cqw;right:2.6cqw;background:#fff;border:.2cqw solid #2b2b35;border-radius:1cqw;padding:.5cqw 1cqw;font-size:1.35cqw;white-space:nowrap;animation:bob 1.2s ease-in-out infinite}
 #tip::after{content:"";position:absolute;right:1.2cqw;bottom:-1cqw;border:.5cqw solid transparent;border-top-color:#2b2b35}
@@ -66,7 +75,7 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
 
 #modal{position:absolute;inset:0;z-index:8;background:#0008;display:grid;place-items:center}
 #modal[hidden]{display:none}
-.panel{width:min(66cqw,100%);max-height:92cqh;overflow:auto;background:#fff;border:.25cqw solid #2b2b35;border-radius:2cqw;padding:2cqw 2.4cqw;font-size:1.8cqw;box-shadow:0 1cqw 0 #2b2b35}
+.panel{touch-action:pan-y;width:min(66cqw,100%);max-height:92cqh;overflow:auto;background:#fff;border:.25cqw solid #2b2b35;border-radius:2cqw;padding:2cqw 2.4cqw;font-size:1.8cqw;box-shadow:0 1cqw 0 #2b2b35}
 .panel h2{margin:0 0 .6cqw;font-weight:400;font-size:2.6cqw}
 .chars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1cqw;margin-bottom:1cqw}
 .chars button{border:.22cqw solid #2b2b35;border-radius:1.4cqw;background:#f3f3f6;padding:1cqw;display:grid;justify-items:center;gap:.6cqw;font-size:1.7cqw;color:#2b2b35}
@@ -82,8 +91,8 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
 .row{display:flex;flex-wrap:wrap;gap:1cqw;justify-content:space-between}
 .row button{padding:.8cqw 2cqw;border:.22cqw solid #2b2b35;border-radius:2cqw;background:#fff;font-size:1.9cqw;color:#2b2b35}
 .row button.main{background:#f3c94a}
-#rot{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;color:#fff9;font:15px "Baloo Bhaijaan 2",sans-serif;display:none}
-@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+#hint{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:3;background:#fffffff0;border:.22cqw solid #2b2b35;border-radius:1.4cqw;padding:.8cqw 1.8cqw;font-size:max(13px,2cqw);text-align:center;pointer-events:none;white-space:nowrap}
+#hint[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){#tip{animation:none}#ov{animation:none}}
 </style>
 </head>
@@ -96,6 +105,7 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
    <div class="sl"><label for="pow">الضغط</label><input type="range" id="pow" min="10" max="100" step="1" value="55"><span id="powV">55%</span></div>
   </div>
   <div id="wind" hidden></div>
+  <div id="hint" dir="rtl" hidden>اسحب في أي حتة: لفوق ولتحت للزاوية ↕ ويمين وشمال للضغط ↔</div>
   <button id="go" type="button">يلا</button>
   <div id="bottom">
    <div id="energy"><div>طاقة المثانة</div><div class="bar"><i id="en"></i></div></div>
@@ -121,12 +131,11 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
     <label class="up">ارفع صورة وش (الأحسن PNG من غير خلفية)<input type="file" id="file" accept="image/*"></label>
     <h2>المراحل</h2>
     <div class="grid" id="grid"></div>
-    <div class="row"><button type="button" id="snd">الصوت: شغّال</button><button type="button" id="aimB">خط التنشين: كامل</button><button type="button" id="restart">عيد المرحلة</button><button type="button" class="main" id="close">قفل</button></div>
+    <div class="row"><button type="button" id="snd">الصوت: شغّال</button><button type="button" id="restart">عيد المرحلة</button><button type="button" class="main" id="close">قفل</button></div>
    </div>
   </div>
  </div>
- <div id="rot">لف الموبايل بالعرض عشان تشوف أحسن</div>
-</div>
+ </div>
 
 <script>
 {
@@ -180,7 +189,7 @@ function mix(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const
 
 /* ---------- state ---------- */
 let S,level=1,unlocked=clamp(store.get('unlocked',1),1,MAXLV),charKind=store.get('char','face'),soundOn=store.get('sound',true);
-let aimHelp=clamp(+store.get('aim',2)||0,0,2),angle=35,pressure=.55,state='aim',aiming=false,time=0,last=0,endT=0;
+let angle=35,pressure=.55,state='aim',aiming=false,time=0,last=0,endT=0;
 let parts=[],drops=[],confetti=[],flakes=[],clouds=[];
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;const bgx=bg.getContext('2d');
 let heads={face:null,blu:null,haleem:null,custom:null};
@@ -424,6 +433,7 @@ function loadLevel(n){
  const wd=$('wind');if(S.wind){wd.hidden=false;const a=S.wind>0?'→':'←';wd.textContent='رياح '+a+' '+Math.round(Math.abs(S.wind)/40)}else wd.hidden=true;
  $('ov').hidden=true;fx.clearRect(0,0,fxc.width,fxc.height);
  $('tip').hidden=!(level<=2&&!store.get('tipSeen',false));
+ $('hint').hidden=!(matchMedia('(pointer:coarse)').matches&&!store.get('hintSeen',false));
  setGo();hud();buildGrid();
 }
 
@@ -456,27 +466,6 @@ function drawPlayer(c){
   c.moveTo(10,10);c.lineTo(win?24:22,win?8:10);c.stroke();c.restore();
  }
  c.restore();
-}
-function predict(){
- const o=crotch(),bl=S.left/S.cap,pe=pressure*(.88+.12*bl),a=angle*Math.PI/180,v=VMAX*pe;
- let x=o.x,y=o.y,vx=Math.cos(a)*v,vy=-Math.sin(a)*v,res='miss';const pts=[],R=rects(),tb=GY-S.plat,z=S.T.zone;
- const zx0=S.tx+z[0],zy0=tb+z[1],zx1=S.tx+z[2],zy1=tb+z[3],h=1/240;
- for(let i=0;i<720;i++){vx+=S.wind*h;vy+=G*h;x+=vx*h;y+=vy*h;if(i%7===0)pts.push(x,y);
-  if(x>zx0&&x<zx1&&y>zy0&&y<zy1&&(!z[4]||vy>0)){res='hit';break}
-  let r=null;for(const q of R)if(x>q[0]&&x<q[2]&&y>q[1]&&y<q[3]){r=q;break}
-  if(r){res=(r[0]>=zx0-4&&r[0]<=zx1&&r[1]<zy1)?'hit':'miss';break}
-  if(y>=GY||x<-60||x>W+60)break}
- return{pts,x,y,res};
-}
-function drawPreview(c){
- if(!aimHelp)return;
- const P=predict(),n=P.pts.length/2,lim=aimHelp===2?n:Math.ceil(n*.45),hit=P.res==='hit',dark=ENV[S.env].dark;
- c.fillStyle=hit?'#2fae62':dark?'#ffffff':'#1d1d22';
- for(let i=1;i<lim;i++){const t=i/lim;c.globalAlpha=(hit?.95:dark?.7:.38)*(1-t*.55);c.beginPath();c.arc(P.pts[i*2],P.pts[i*2+1],4.2-t*1.6,0,7);c.fill()}
- c.globalAlpha=1;
- if(aimHelp===2){const x=P.x,y=Math.min(P.y,GY);c.lineWidth=3.5;c.lineCap='round';
-  if(hit){c.strokeStyle='#2fae62';c.fillStyle='#ffffffd8';c.beginPath();c.arc(x,y,12,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(x-5,y);c.lineTo(x-1,y+4);c.lineTo(x+6,y-4);c.stroke()}
-  else{c.strokeStyle='#e0453a';c.beginPath();c.moveTo(x-7,y-7);c.lineTo(x+7,y+7);c.moveTo(x+7,y-7);c.lineTo(x-7,y+7);c.stroke()}}
 }
 function drawArrow(c){
  const o=crotch(),a=angle*Math.PI/180,L=50+250*pressure,dx=Math.cos(a),dy=-Math.sin(a);
@@ -564,7 +553,6 @@ function render(){
  drawPlayer(ctx);
  for(const p of parts){ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
  for(const d of drops){ctx.fillStyle=d.c;ctx.globalAlpha=Math.min(1,d.l*3);ctx.beginPath();ctx.arc(d.x,d.y,2.2,0,7);ctx.fill()}ctx.globalAlpha=1;
- if(state==='aim'||aiming)drawPreview(ctx);
  if(state==='aim'||aiming||state==='win')drawArrow(ctx);
  if(flakes.length){ctx.fillStyle='#fff';for(const f of flakes){ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill()}}
  // fx layer
@@ -601,10 +589,13 @@ function fail(){
 $('ovB').addEventListener('click',()=>{audioInit();const a=$('ovB').dataset.a;loadLevel(a==='next'?level+1:a==='first'?1:level);snap()});
 
 /* ---------- input ---------- */
-function toLocal(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+const portrait=matchMedia('(orientation:portrait)');
+function toLocal(e){const r=cv.getBoundingClientRect();if(portrait.matches)return{x:(e.clientY-r.top)/r.height*W,y:(r.right-e.clientX)/r.width*H};return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+let drag=null;
 function aimAt(m){const o=crotch(),dx=m.x-o.x,dy=o.y-m.y;let a=Math.atan2(dy,dx)*180/Math.PI;if(a<-90)a=180;angle=Math.round(clamp(a,0,90));pressure=clamp((Math.hypot(dx,dy)-40)/260,.1,1);hud()}
-cv.addEventListener('pointerdown',e=>{if(!$('ov').hidden)return;aiming=true;cv.setPointerCapture(e.pointerId);aimAt(toLocal(e));audioInit()});
-cv.addEventListener('pointermove',e=>{if(aiming)aimAt(toLocal(e))});
+cv.addEventListener('pointerdown',e=>{if(!$('ov').hidden)return;aiming=true;try{cv.setPointerCapture(e.pointerId)}catch(er){}audioInit();const m=toLocal(e);
+ if(e.pointerType==='touch'){drag={x:m.x,y:m.y,a:angle,p:pressure};if(!$('hint').hidden){$('hint').hidden=true;store.set('hintSeen',true)}}else{drag=null;aimAt(m)}});
+cv.addEventListener('pointermove',e=>{if(!aiming)return;const m=toLocal(e);if(drag){angle=Math.round(clamp(drag.a-(m.y-drag.y)*.22,0,90));pressure=clamp(drag.p+(m.x-drag.x)*.0018,.1,1);hud()}else aimAt(m)});
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{aiming=false}));
 $('go').addEventListener('click',()=>{audioInit();state==='pee'?stopPee(false):startPee()});
 $('ang').addEventListener('input',e=>{angle=+e.target.value;hud()});
@@ -644,9 +635,9 @@ $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;c
   charKind='custom';store.set('char','custom');markChar();URL.revokeObjectURL(url)};img.src=url;e.target.value=''});
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;store.set('sound',soundOn);$('snd').textContent='الصوت: '+(soundOn?'شغّال':'مقفول')});
 $('snd').textContent='الصوت: '+(soundOn?'شغّال':'مقفول');
-const AIMT=['مقفول','نص','كامل'];const aimLbl=()=>{$('aimB').textContent='خط التنشين: '+AIMT[aimHelp]};aimLbl();
-$('aimB').addEventListener('click',()=>{aimHelp=(aimHelp+2)%3;store.set('aim',aimHelp);aimLbl()});
-$('fsBtn').addEventListener('click',()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(stage.requestFullscreen||stage.webkitRequestFullscreen);const p=r&&r.call(stage);if(p&&p.catch)p.catch(()=>{})}}catch(e){}});
+const fsOK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function flashTip(t){const el=$('tip'),old=el.textContent;el.textContent=t;el.hidden=false;setTimeout(()=>{el.textContent=old;el.hidden=true},5000)}
+$('fsBtn').addEventListener('click',()=>{if(!fsOK){flashTip('على الآيفون: Share ثم Add to Home Screen وافتحها من هناك');return}try{const de=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(de.requestFullscreen||de.webkitRequestFullscreen);const p=r&&r.call(de,{navigationUI:'hide'});const lock=()=>{try{const q=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(q&&q.catch)q.catch(()=>{})}catch(e){}};if(p&&p.then)p.then(lock).catch(()=>{});else lock()}}catch(e){}});
 
 /* ---------- audio ---------- */
 let AC=null,streamG=null,trickG=null;
@@ -662,7 +653,8 @@ function tone(f,dur,type,vol,delay){if(!AC||!soundOn)return;try{const t=AC.curre
 function audioTick(){if(!AC)return;const t=AC.currentTime;streamG.gain.setTargetAtTime(soundOn&&state==='pee'?.05+.07*pressure:0,t,.05);trickG.gain.setTargetAtTime(soundOn?Math.min(.25,S.hr*.02):0,t,.06)}
 
 /* ---------- loop ---------- */
-function resize(){const r=stage.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);[cv,fxc].forEach(c=>{c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d))})}
+function resize(){const w=stage.offsetWidth,h=stage.offsetHeight,d=Math.min(2,window.devicePixelRatio||1);[cv,fxc].forEach(c=>{c.width=Math.max(1,Math.round(w*d));c.height=Math.max(1,Math.round(h*d))})}
+addEventListener('orientationchange',()=>setTimeout(resize,300));
 const ro=new ResizeObserver(resize);ro.observe(stage);
 let lastWall=0;
 function frame(){const now=performance.now(),dt=Math.min(1/30,(now-(last||now))/1000);last=now;lastWall=now;step(dt);render();hudTick();audioTick()}
