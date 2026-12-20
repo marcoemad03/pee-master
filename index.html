@@ -79,7 +79,7 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
 .grid button{aspect-ratio:2.2;border:.2cqw solid #2b2b35;border-radius:1cqw;background:#fff;font-size:1.8cqw;color:#2b2b35}
 .grid button.cur{background:#3e9c52;color:#fff}
 .grid button:disabled{opacity:.3;cursor:not-allowed}
-.row{display:flex;gap:1cqw;justify-content:space-between}
+.row{display:flex;flex-wrap:wrap;gap:1cqw;justify-content:space-between}
 .row button{padding:.8cqw 2cqw;border:.22cqw solid #2b2b35;border-radius:2cqw;background:#fff;font-size:1.9cqw;color:#2b2b35}
 .row button.main{background:#f3c94a}
 #rot{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;color:#fff9;font:15px "Baloo Bhaijaan 2",sans-serif;display:none}
@@ -121,7 +121,7 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
     <label class="up">ارفع صورة وش (الأحسن PNG من غير خلفية)<input type="file" id="file" accept="image/*"></label>
     <h2>المراحل</h2>
     <div class="grid" id="grid"></div>
-    <div class="row"><button type="button" id="snd">الصوت: شغّال</button><button type="button" id="restart">عيد المرحلة</button><button type="button" class="main" id="close">قفل</button></div>
+    <div class="row"><button type="button" id="snd">الصوت: شغّال</button><button type="button" id="aimB">خط التنشين: كامل</button><button type="button" id="restart">عيد المرحلة</button><button type="button" class="main" id="close">قفل</button></div>
    </div>
   </div>
  </div>
@@ -180,7 +180,7 @@ function mix(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const
 
 /* ---------- state ---------- */
 let S,level=1,unlocked=clamp(store.get('unlocked',1),1,MAXLV),charKind=store.get('char','face'),soundOn=store.get('sound',true);
-let angle=35,pressure=.55,state='aim',aiming=false,time=0,last=0,endT=0;
+let aimHelp=clamp(+store.get('aim',2)||0,0,2),angle=35,pressure=.55,state='aim',aiming=false,time=0,last=0,endT=0;
 let parts=[],drops=[],confetti=[],flakes=[],clouds=[];
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;const bgx=bg.getContext('2d');
 let heads={face:null,blu:null,haleem:null,custom:null};
@@ -457,6 +457,27 @@ function drawPlayer(c){
  }
  c.restore();
 }
+function predict(){
+ const o=crotch(),bl=S.left/S.cap,pe=pressure*(.88+.12*bl),a=angle*Math.PI/180,v=VMAX*pe;
+ let x=o.x,y=o.y,vx=Math.cos(a)*v,vy=-Math.sin(a)*v,res='miss';const pts=[],R=rects(),tb=GY-S.plat,z=S.T.zone;
+ const zx0=S.tx+z[0],zy0=tb+z[1],zx1=S.tx+z[2],zy1=tb+z[3],h=1/240;
+ for(let i=0;i<720;i++){vx+=S.wind*h;vy+=G*h;x+=vx*h;y+=vy*h;if(i%7===0)pts.push(x,y);
+  if(x>zx0&&x<zx1&&y>zy0&&y<zy1&&(!z[4]||vy>0)){res='hit';break}
+  let r=null;for(const q of R)if(x>q[0]&&x<q[2]&&y>q[1]&&y<q[3]){r=q;break}
+  if(r){res=(r[0]>=zx0-4&&r[0]<=zx1&&r[1]<zy1)?'hit':'miss';break}
+  if(y>=GY||x<-60||x>W+60)break}
+ return{pts,x,y,res};
+}
+function drawPreview(c){
+ if(!aimHelp)return;
+ const P=predict(),n=P.pts.length/2,lim=aimHelp===2?n:Math.ceil(n*.45),hit=P.res==='hit',dark=ENV[S.env].dark;
+ c.fillStyle=hit?'#2fae62':dark?'#ffffff':'#1d1d22';
+ for(let i=1;i<lim;i++){const t=i/lim;c.globalAlpha=(hit?.95:dark?.7:.38)*(1-t*.55);c.beginPath();c.arc(P.pts[i*2],P.pts[i*2+1],4.2-t*1.6,0,7);c.fill()}
+ c.globalAlpha=1;
+ if(aimHelp===2){const x=P.x,y=Math.min(P.y,GY);c.lineWidth=3.5;c.lineCap='round';
+  if(hit){c.strokeStyle='#2fae62';c.fillStyle='#ffffffd8';c.beginPath();c.arc(x,y,12,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(x-5,y);c.lineTo(x-1,y+4);c.lineTo(x+6,y-4);c.stroke()}
+  else{c.strokeStyle='#e0453a';c.beginPath();c.moveTo(x-7,y-7);c.lineTo(x+7,y+7);c.moveTo(x+7,y-7);c.lineTo(x-7,y+7);c.stroke()}}
+}
 function drawArrow(c){
  const o=crotch(),a=angle*Math.PI/180,L=50+250*pressure,dx=Math.cos(a),dy=-Math.sin(a);
  const ex=o.x+dx*L,ey=o.y+dy*L;
@@ -543,6 +564,7 @@ function render(){
  drawPlayer(ctx);
  for(const p of parts){ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
  for(const d of drops){ctx.fillStyle=d.c;ctx.globalAlpha=Math.min(1,d.l*3);ctx.beginPath();ctx.arc(d.x,d.y,2.2,0,7);ctx.fill()}ctx.globalAlpha=1;
+ if(state==='aim'||aiming)drawPreview(ctx);
  if(state==='aim'||aiming||state==='win')drawArrow(ctx);
  if(flakes.length){ctx.fillStyle='#fff';for(const f of flakes){ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill()}}
  // fx layer
@@ -591,10 +613,10 @@ addEventListener('keydown',e=>{
  if(!$('modal').hidden){if(e.key==='Escape')closeModal();return}
  if(e.target.tagName==='INPUT'&&e.key!==' ')return;
  if(e.key===' '){e.preventDefault();if(!$('ov').hidden){$('ovB').click();return}audioInit();state==='pee'?stopPee(false):startPee()}
- else if(e.key==='ArrowUp'){angle=clamp(angle+1,0,90);hud();e.preventDefault()}
- else if(e.key==='ArrowDown'){angle=clamp(angle-1,0,90);hud();e.preventDefault()}
- else if(e.key==='ArrowRight'){pressure=clamp(pressure+.01,.1,1);hud();e.preventDefault()}
- else if(e.key==='ArrowLeft'){pressure=clamp(pressure-.01,.1,1);hud();e.preventDefault()}
+ else if(e.key==='ArrowUp'){angle=clamp(angle+(e.shiftKey?5:1),0,90);hud();e.preventDefault()}
+ else if(e.key==='ArrowDown'){angle=clamp(angle-(e.shiftKey?5:1),0,90);hud();e.preventDefault()}
+ else if(e.key==='ArrowRight'){pressure=clamp(pressure+(e.shiftKey?.05:.01),.1,1);hud();e.preventDefault()}
+ else if(e.key==='ArrowLeft'){pressure=clamp(pressure-(e.shiftKey?.05:.01),.1,1);hud();e.preventDefault()}
  else if(e.key==='r'||e.key==='R')loadLevel(level);
 });
 function hud(){
@@ -622,6 +644,8 @@ $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;c
   charKind='custom';store.set('char','custom');markChar();URL.revokeObjectURL(url)};img.src=url;e.target.value=''});
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;store.set('sound',soundOn);$('snd').textContent='الصوت: '+(soundOn?'شغّال':'مقفول')});
 $('snd').textContent='الصوت: '+(soundOn?'شغّال':'مقفول');
+const AIMT=['مقفول','نص','كامل'];const aimLbl=()=>{$('aimB').textContent='خط التنشين: '+AIMT[aimHelp]};aimLbl();
+$('aimB').addEventListener('click',()=>{aimHelp=(aimHelp+2)%3;store.set('aim',aimHelp);aimLbl()});
 $('fsBtn').addEventListener('click',()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(stage.requestFullscreen||stage.webkitRequestFullscreen);const p=r&&r.call(stage);if(p&&p.catch)p.catch(()=>{})}}catch(e){}});
 
 /* ---------- audio ---------- */
