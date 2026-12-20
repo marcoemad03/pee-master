@@ -68,7 +68,7 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
 #modal[hidden]{display:none}
 .panel{width:min(66cqw,100%);max-height:92cqh;overflow:auto;background:#fff;border:.25cqw solid #2b2b35;border-radius:2cqw;padding:2cqw 2.4cqw;font-size:1.8cqw;box-shadow:0 1cqw 0 #2b2b35}
 .panel h2{margin:0 0 .6cqw;font-weight:400;font-size:2.6cqw}
-.chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqw;margin-bottom:1cqw}
+.chars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1cqw;margin-bottom:1cqw}
 .chars button{border:.22cqw solid #2b2b35;border-radius:1.4cqw;background:#f3f3f6;padding:1cqw;display:grid;justify-items:center;gap:.6cqw;font-size:1.7cqw;color:#2b2b35}
 .chars button[aria-pressed=true]{background:#fff3c4;border-color:#c99a12;box-shadow:0 0 0 .3cqw #f3c94a}
 .chars .pic{height:6cqw;width:100%;display:grid;place-items:center}
@@ -112,7 +112,9 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus::-moz-range-th
    <div class="panel" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="mT">
     <h2 id="mT">اختار الشخصية</h2>
     <div class="chars">
-     <button type="button" data-c="face" aria-pressed="true"><span class="pic"><img src="face.png" alt=""></span>الأسطورة</button>
+     <button type="button" data-c="face" aria-pressed="true"><span class="pic"><img src="face.png" alt=""></span>بحا</button>
+     <button type="button" data-c="blu" aria-pressed="false"><span class="pic"><img src="blu.png" alt=""></span>بلو</button>
+     <button type="button" data-c="haleem" aria-pressed="false"><span class="pic"><img src="haleem.png" alt=""></span>حليم</button>
      <button type="button" data-c="classic" aria-pressed="false"><span class="pic"><svg viewBox="0 0 60 60" width="70%" height="70%"><circle cx="30" cy="30" r="24" fill="#fff" stroke="#222" stroke-width="3.5"/><path d="M38 24l4 2-4 2M36 38h9" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span>الكلاسيك</button>
      <button type="button" data-c="custom" aria-pressed="false"><span class="pic" id="cPic"><svg viewBox="0 0 24 24" width="40%" height="40%" fill="none" stroke="#2b2b35" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>صورتك</button>
     </div>
@@ -181,7 +183,7 @@ let S,level=1,unlocked=clamp(store.get('unlocked',1),1,MAXLV),charKind=store.get
 let angle=35,pressure=.55,state='aim',aiming=false,time=0,last=0,endT=0;
 let parts=[],drops=[],confetti=[],flakes=[],clouds=[];
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;const bgx=bg.getContext('2d');
-let heads={face:null,custom:null};
+let heads={face:null,blu:null,haleem:null,custom:null};
 
 /* ---------- faces ---------- */
 function cropAlpha(src){
@@ -205,7 +207,7 @@ function ovalize(img){
  x.drawImage(img,(tw-w*s)/2,(th-h*s)/2,w*s,h*s);x.globalCompositeOperation='destination-in';
  x.beginPath();x.ellipse(tw/2,th/2,tw/2-4,th/2-4,0,0,Math.PI*2);x.fill();return c;
 }
-const faceImg=new Image();faceImg.onload=()=>{heads.face=cropAlpha(faceImg)};faceImg.src='face.png';
+[['face','face.png'],['blu','blu.png'],['haleem','haleem.png']].forEach(([k,src])=>{const i=new Image();i.onload=()=>{heads[k]=cropAlpha(i);const t=document.querySelector('.chars [data-c="'+k+'"] img');try{if(t)t.src=heads[k].toDataURL()}catch(e){}};i.src=src});
 function loadCustom(url){const i=new Image();i.onload=()=>{heads.custom=cropAlpha(i);const p=$('cPic');p.innerHTML='';const im=new Image();im.src=url;p.appendChild(im)};i.src=url}
 const savedCustom=store.get('custom',null);if(savedCustom)loadCustom(savedCustom);
 
